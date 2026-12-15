@@ -190,6 +190,17 @@ cp vbmeta-sign-custom.img ../output/vbmeta.img
 
 cd ../work
 ./sign_image_v2.sh
-cp *-sign.bin ../output/
+for f in *-sign.bin; do
+    [ -f "$f" ] || continue
+    case "$f" in
+        u-boot-spl-16k-sign.bin) out="splloader.bin" ;;
+        u-boot-spl-16k-emmc-sign.bin) out="splloader-emmc.bin" ;;
+        u-boot-spl-16k-ufs-sign.bin) out="splloader-ufs.bin" ;;
+        u-boot-sign.bin) out="uboot.bin" ;;
+        tos-sign.bin) out="trustos.bin" ;;
+        *-sign.bin) out="${f%-sign.bin}.bin" ;;
+    esac
+    cp -f "$f" "../output/$out"
+done
 cd ..
 zip -r -v resigned.zip output
